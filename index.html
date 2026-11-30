@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Sistem Informasi - Cetak Dokumen Mandiri</title>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 14px 20px;
+      background: radial-gradient(circle at 50% 18%, #1d4ed8 0%, #102a63 52%, #0a1938 100%);
+      color: #1f2937;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-header {
+      text-align: center;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+    .brand-logo {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      padding: 22px 20px;
+      border-radius: 16px;
+      box-shadow: 0 14px 32px rgba(4, 12, 34, 0.45);
+    }
+    .card-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+    }
+    p.sub {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #6b7280;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .btn-group-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      opacity: 0.88;
+      transform: scale(0.99);
+    }
+    .btn-gal {
+      background: #ffffff;
+      color: #1e3a8a;
+      border: 1.5px solid #93c5fd;
+    }
+    .btn-doc {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1.5px solid #d1d5db;
+    }
+    .btn-next {
+      background: linear-gradient(90deg, #3b82f6 0%, #6d28d9 100%);
+      color: #ffffff;
+      border: none;
+      font-size: 14.5px;
+      padding: 13px;
+      margin-top: 14px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+    .btn-back {
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      padding: 12px;
+    }
+    .btn-print {
+      background: linear-gradient(90deg, #3b82f6 0%, #6d28d9 100%);
+      color: #ffffff;
+      border: none;
+      font-size: 14.5px;
+      padding: 12px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+    .btn-tool {
+      background: #f8fafc;
+      color: #1f2937;
+      border: 1px solid #cbd5e1;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    label.field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #1f2937;
+    }
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #ffffff;
+      color: #111827;
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    input::placeholder {
+      color: #9ca3af;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .preview-card {
+      position: relative;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+    }
+    .preview-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      display: block;
+      background: #e5e7eb;
+    }
+    .preview-card span {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .preview-card .del-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .preview-card .crop-btn {
+      width: 100%;
+      border: none;
+      border-top: 1px solid #d1d5db;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .summary-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+    .summary-row strong {
+      text-align: right;
+    }
+    .final-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #e5e7eb;
+      border-radius: 10px;
+    }
+    .final-page-item {
+      background: #fff;
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+    .final-page-item img.full-doc-img {
+      width: 100%;
+      height: auto;
+      border: 1px solid #d1d5db;
+      display: block;
+    }
+    .sheet-mockup {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #9ca3af;
+      box-shadow: inset 0 0 0 1px #f3f4f6;
+      overflow: hidden;
+    }
+    .sheet-mockup img.grid-slot-img {
+      position: absolute;
+      object-fit: fill;
+      border: 1px dashed #9ca3af;
+    }
+    .final-page-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+      margin-top: 6px;
+    }
+    .status-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      word-break: break-word;
+    }
+    .status-info {
+      background: #eff6ff;
+      color: #1e40af;
+      display: block;
+    }
+    .status-ok {
+      background: #ecfdf5;
+      color: #065f46;
+      display: block;
+    }
+    .status-err {
+      background: #fef2f2;
+      color: #991b1b;
+      display: block;
+    }
+    .brand-footer {
+      margin-top: 16px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      text-align: center;
+    }
+
+    /* Editor Potong 4 Sudut Inline */
+    .crop-box-header {
+      background: #0f234c;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .crop-box-header h3 {
+      margin: 0 0 2px;
+      font-size: 15px;
+    }
+    .crop-box-header p {
+      margin: 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .crop-canvas-wrap {
+      width: 100%;
+      background: #111827;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    #cropCanvas {
+      display: block;
+      width: 100%;
+      max-height: 58vh;
+      object-fit: contain;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+  <header class="brand-header">
+    <div class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#2563eb" stroke-width="6.5" stroke-dasharray="215 80" stroke-dashoffset="-15" stroke-linecap="round"/>
+        <path d="M 86 24 A 45 45 0 0 1 88 72" fill="none" stroke="#f97316" stroke-width="5" stroke-linecap="round"/>
+        <text x="41" y="65" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="44" fill="#1e40af">S</text>
+        <rect x="61" y="34" width="8.5" height="30" rx="2.5" fill="#1e40af"/>
+        <line x1="69" y1="49" x2="80" y2="49" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="69" y1="41" x2="77" y2="34" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+        <line x1="69" y1="57" x2="77" y2="64" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="82" cy="49" r="3.4" fill="#f97316"/>
+        <circle cx="78.5" cy="32.5" r="3" fill="#f97316"/>
+        <circle cx="78.5" cy="65.5" r="3" fill="#f97316"/>
+      </svg>
+    </div>
+    <h1 class="brand-title">Sistem Informasi</h1>
+  </header>
+
+  <main class="container">
+    <div class="card-header">
+      <h2>Cetak Dokumen Mandiri</h2>
+      <p class="sub">Unggah foto galeri atau dokumen (PDF, Word, Excel), cek pratinjau, lalu cetak.</p>
+      <div class="badge">✓ Sistem Siap Digunakan</div>
+    </div>
+
+    <!-- Input File (Galeri & Dokumen PDF/Word/Excel) -->
+    <input type="file" id="galleryInput" class="visually-hidden" accept="image/*" multiple>
+    <input type="file" id="docInput" class="visually-hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+
+    <!-- TAHAP 1: FORM UPLOAD & PENGATURAN -->
+    <div id="stepForm">
+      <div class="btn-group-2">
+        <label for="galleryInput" class="btn btn-gal">🖼️ Foto / Galeri</label>
+        <label for="docInput" class="btn btn-doc">📄 PDF / Word / Excel</label>
+      </div>
+
+      <div id="imageOptionsBox">
+        <div class="field">
+          <label class="field-label" for="docType">Jenis &amp; Proporsi Hasil Scan</label>
+          <select id="docType" onchange="onDocTypeChange()">
+            <option value="" selected disabled></option>
+            <option value="document">Dokumen Penuh (1 Halaman Penuh A4/F4)</option>
+            <option value="card">Kartu / KTP / SIM (Ukuran Asli 8,6 x 5,4 cm)</option>
+            <option value="photo2x3">Pas Foto 2x3 (Ukuran 2 x 3 cm)</option>
+            <option value="photo3x4">Pas Foto 3x4 (Ukuran 3 x 4 cm)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="filterMode">Efek Scan Dokumen</label>
+          <select id="filterMode" onchange="rebuildAllPages()">
+            <option value="" selected disabled></option>
+            <option value="bw">Hitam-Putih Tajam (Hemat Tinta Teks)</option>
+            <option value="copy">Fotokopi KTP / Abu-Abu (Wajah &amp; Teks Jelas)</option>
+            <option value="enhance">Warna Cerah (Scan Warna Bersih)</option>
+            <option value="original">Asli Tanpa Filter</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label" for="paperSize">Ukuran Kertas</label>
+          <select id="paperSize" onchange="rebuildAllPages()">
+            <option value="" selected disabled></option>
+            <option value="A4">A4 (210 x 297 mm)</option>
+            <option value="F4">F4 / Folio (215 x 330 mm)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="copies" id="copiesLabel">Jumlah Rangkap / Copy</label>
+          <input type="number" id="copies" value="" min="1" max="50">
+        </div>
+      </div>
+      <div class="hint" id="gridHint" style="display:none; margin-top:-6px; margin-bottom:12px;">
+        Salinan kartu/foto disusun otomatis menyamping dari kiri atas ke kanan agar hemat kertas.
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="pageOption">Halaman yang Dicetak</label>
+        <select id="pageOption" onchange="toggleCustomPageInput()">
+          <option value="" selected disabled></option>
+          <option value="all">Semua Halaman</option>
+          <option value="custom">Pilih Halaman Tertentu (Contoh: 1-3, 5)</option>
+        </select>
+      </div>
+
+      <div class="field" id="customPagesBox" style="display:none;">
+        <label class="field-label" for="customPages">Nomor Halaman</label>
+        <input type="text" id="customPages" placeholder="Contoh: 1-3, 5, 8">
+        <div class="hint" id="pageHint">Gunakan tanda hubung (-) untuk rentang dan koma (,) untuk memisahkan halaman.</div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="printerChoice">Pilih Printer</label>
+        <select id="printerChoice">
+          <option value="" selected disabled></option>
+          <option value="P1">Printer 1</option>
+          <option value="P2">Printer 2</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="customerName">Nama</label>
+        <input type="text" id="customerName" placeholder="Contoh: Feri Sandria Ganteng">
+      </div>
+
+      <div id="fileInfo" style="font-size:13px; font-weight:600; color:#374151;"></div>
+      <div id="previewGrid" class="preview-grid"></div>
+
+      <button type="button" id="previewBtn" class="btn btn-next" onclick="goToFinalPreview()" disabled>
+        👁️ Lanjut ke Pratinjau Dokumen
+      </button>
+    </div>
+
+    <!-- EDITOR POTONG 4 SUDUT INLINE -->
+    <div id="stepCrop" style="display:none;">
+      <div class="crop-box-header">
+        <h3>Geser 4 Lingkaran ke Sudut Dokumen / Kartu</h3>
+        <p>Tarik titik biru ke empat ujung tepi gambar agar hasil lurus</p>
+      </div>
+      <div class="crop-canvas-wrap">
+        <canvas id="cropCanvas"></canvas>
+      </div>
+      <div class="btn-group-2">
+        <button type="button" class="btn btn-tool" onclick="rotateActiveImage()">🔄 Putar 90°</button>
+        <button type="button" class="btn btn-tool" onclick="redetectCorners()">✨ Deteksi Ulang</button>
+      </div>
+      <div class="btn-group-2">
+        <button type="button" class="btn btn-back" onclick="closeCropEditor()">Batal</button>
+        <button type="button" class="btn btn-print" onclick="applyCropEdit()">✓ Terapkan Potongan</button>
+      </div>
+    </div>
+
+    <!-- TAHAP 2: PRATINJAU SEBELUM KIRIM & CETAK -->
+    <div id="stepPreview" style="display:none;">
+      <div class="summary-card" id="summaryCard"></div>
+      <div class="final-preview-list" id="finalPreviewList"></div>
+
+      <div class="btn-group-2" style="margin-top:14px; margin-bottom:0;">
+        <button type="button" id="backBtn" class="btn btn-back" onclick="backToEdit()">
+          ⬅️ Edit Ulang
+        </button>
+        <button type="button" id="submitBtn" class="btn btn-print" onclick="processAndUpload()">
+          🖨️ Sudah Fix, Cetak
+        </button>
+      </div>
+    </div>
+
+    <div id="statusBox" class="status-box"></div>
+  </main>
+
+  <footer class="brand-footer">© 2026 ferisandriaa_</footer>
+
+  <script>
+    // TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA DI BAWAH INI:
+    const APPS_SCRIPT_URL = 'AKfycbybAQPKZ4m-Bu_EFX1SOp99EawD4G2zMEugZXz_mQlRcJd-V1HH_oSlJfAocJgkX0vD';
+
+    let photoItems = [];
+    let processedPages = [];
+    let selectedPhotoPages = [];
+    let packedSheetsData = [];
+
+    let editingIndex = -1;
+    let tempEditCanvas = null;
+    let tempCorners = [];
+    let draggingCornerIdx = -1;
+
+    let rawPdfBytes = null;
+    let finalPdfBase64 = null;
+    let uploadedDocName = '';
+    let pdfTotalPages = 0;
+
+    let isSubmitting = false;
+    let currentSubmissionId = '';
+    let activePageLabel = 'Semua';
+
+    async function callAppsScript(action, payload) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('TEMPEL_URL_WEB_APP')) {
+        throw new Error('URL Google Apps Script belum diisi pada index.html.');
+      }
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(Object.assign({ action: action }, payload))
+      });
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+      return await response.json();
+    }
+
+    function generateSubmissionId() {
+      return Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+    }
+
+    function isGridItemMode(docType) {
+      return docType === 'card' || docType === 'photo2x3' || docType === 'photo3x4';
+    }
+
+    function onDocTypeChange() {
+      const docType = document.getElementById('docType').value;
+      const filterSelect = document.getElementById('filterMode');
+      const gridHint = document.getElementById('gridHint');
+      const copiesLabel = document.getElementById('copiesLabel');
+
+      if (docType === 'card') {
+        if (filterSelect.value === 'bw') filterSelect.value = 'copy';
+        gridHint.style.display = 'block';
+        copiesLabel.textContent = 'Jumlah Copy Kartu';
+      } else if (docType === 'photo2x3' || docType === 'photo3x4') {
+        if (filterSelect.value) filterSelect.value = 'original';
+        gridHint.style.display = 'block';
+        copiesLabel.textContent = 'Jumlah Copy Foto';
+      } else {
+        gridHint.style.display = 'none';
+        copiesLabel.textContent = 'Jumlah Rangkap / Copy';
+      }
+
+      rebuildAllPages();
+    }
+
+    function toggleCustomPageInput() {
+      const mode = document.getElementById('pageOption').value;
+      document.getElementById('customPagesBox').style.display = mode === 'custom' ? 'block' : 'none';
+      clearStatus();
+    }
+
+    function updatePageHint() {
+      const hint = document.getElementById('pageHint');
+      const total = rawPdfBytes ? pdfTotalPages : processedPages.length;
+      if (total > 0) {
+        hint.textContent = `Dokumen memiliki ${total} halaman. Contoh penulisan: 1-3, 5`;
+      } else {
+        hint.textContent = 'Gunakan tanda hubung (-) untuk rentang dan koma (,) untuk memisahkan halaman.';
+      }
+    }
+
+    function parsePageRange(inputStr, maxPages) {
+      const cleaned = (inputStr || '').replace(/\s+/g, '');
+      if (!cleaned) return { error: 'Masukkan nomor halaman yang ingin dicetak, contoh: 1-3, 5.' };
+
+      const parts = cleaned.split(',');
+      const pageSet = new Set();
+
+      for (const part of parts) {
+        if (!part) return { error: 'Format halaman tidak valid. Periksa tanda koma (,).' };
+        if (part.includes('-')) {
+          const bounds = part.split('-');
+          if (bounds.length !== 2 || !/^\d+$/.test(bounds[0]) || !/^\d+$/.test(bounds[1])) {
+            return { error: `Format rentang "${part}" tidak valid. Contoh benar: 1-3.` };
+          }
+          const start = parseInt(bounds[0], 10);
+          const end = parseInt(bounds[1], 10);
+          if (start < 1 || end < 1) return { error: 'Nomor halaman dimulai dari angka 1.' };
+          if (start > end) return { error: `Rentang halaman "${part}" terbalik.` };
+          if (maxPages > 0 && end > maxPages) {
+            return { error: `Halaman ${end} melebihi total dokumen (${maxPages} halaman).` };
+          }
+          for (let p = start; p <= end; p++) pageSet.add(p);
+        } else {
+          if (!/^\d+$/.test(part)) return { error: `Karakter "${part}" tidak valid.` };
+          const num = parseInt(part, 10);
+          if (num < 1) return { error: 'Nomor halaman dimulai dari angka 1.' };
+          if (maxPages > 0 && num > maxPages) {
+            return { error: `Halaman ${num} melebihi total dokumen (${maxPages} halaman).` };
+          }
+          pageSet.add(num);
+        }
+      }
+      return { pages: Array.from(pageSet) };
+    }
+
+    function orderCorners(pts) {
+      let tl = pts[0], tr = pts[0], br = pts[0], bl = pts[0];
+      let minSum = Infinity, maxSum = -Infinity;
+      let minDiff = Infinity, maxDiff = -Infinity;
+
+      for (const p of pts) {
+        const sum = p.x + p.y;
+        const diff = p.y - p.x;
+        if (sum < minSum) { minSum = sum; tl = p; }
+        if (sum > maxSum) { maxSum = sum; br = p; }
+        if (diff < minDiff) { minDiff = diff; tr = p; }
+        if (diff > maxDiff) { maxDiff = diff; bl = p; }
+      }
+      return [
+        { x: tl.x, y: tl.y },
+        { x: tr.x, y: tr.y },
+        { x: br.x, y: br.y },
+        { x: bl.x, y: bl.y }
+      ];
+    }
+
+    function getDefaultCorners(w, h) {
+      const mx = Math.round(w * 0.06);
+      const my = Math.round(h * 0.06);
+      return [
+        { x: mx, y: my },
+        { x: w - mx, y: my },
+        { x: w - mx, y: h - my },
+        { x: mx, y: h - my }
+      ];
+    }
+
+    function detectFourCorners(srcCanvas) {
+      const w = srcCanvas.width;
+      const h = srcCanvas.height;
+      const gridSize = 140;
+      const scale = Math.min(1, gridSize / Math.max(w, h));
+      const sw = Math.max(20, Math.round(w * scale));
+      const sh = Math.max(20, Math.round(h * scale));
+
+      const small = document.createElement('canvas');
+      small.width = sw;
+      small.height = sh;
+      const ctx = small.getContext('2d');
+      ctx.drawImage(srcCanvas, 0, 0, sw, sh);
+      const data = ctx.getImageData(0, 0, sw, sh).data;
+
+      let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
+      const margin = Math.max(2, Math.round(Math.min(sw, sh) * 0.05));
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          if (x < margin || x >= sw - margin || y < margin || y >= sh - margin) {
+            const idx = (y * sw + x) * 4;
+            bgR += data[idx];
+            bgG += data[idx + 1];
+            bgB += data[idx + 2];
+            bgCount++;
+          }
+        }
+      }
+      if (bgCount === 0) return getDefaultCorners(w, h);
+      bgR /= bgCount; bgG /= bgCount; bgB /= bgCount;
+
+      const fgMask = new Uint8Array(sw * sh);
+      let fgCount = 0;
+      for (let y = 2; y < sh - 2; y++) {
+        for (let x = 2; x < sw - 2; x++) {
+          const idx = (y * sw + x) * 4;
+          const dist = Math.hypot(data[idx] - bgR, data[idx + 1] - bgG, data[idx + 2] - bgB);
+          if (dist > 42) {
+            fgMask[y * sw + x] = 1;
+            fgCount++;
+          }
+        }
+      }
+
+      const ratio = fgCount / (sw * sh);
+      if (ratio < 0.06 || ratio > 0.88) {
+        return getDefaultCorners(w, h);
+      }
+
+      let tl = null, tr = null, br = null, bl = null;
+      let minSum = Infinity, maxSum = -Infinity;
+      let minDiff = Infinity, maxDiff = -Infinity;
+
+      for (let y = 2; y < sh - 2; y++) {
+        for (let x = 2; x < sw - 2; x++) {
+          const pos = y * sw + x;
+          if (!fgMask[pos]) continue;
+          const neighbors = fgMask[pos - 1] + fgMask[pos + 1] + fgMask[pos - sw] + fgMask[pos + sw];
+          if (neighbors < 3) continue;
+
+          const sum = x + y;
+          const diff = y - x;
+          if (sum < minSum) { minSum = sum; tl = { x, y }; }
+          if (sum > maxSum) { maxSum = sum; br = { x, y }; }
+          if (diff < minDiff) { minDiff = diff; tr = { x, y }; }
+          if (diff > maxDiff) { maxDiff = diff; bl = { x, y }; }
+        }
+      }
+
+      if (!tl || !tr || !br || !bl) return getDefaultCorners(w, h);
+
+      return orderCorners([
+        { x: Math.round(tl.x / scale), y: Math.round(tl.y / scale) },
+        { x: Math.round(tr.x / scale), y: Math.round(tr.y / scale) },
+        { x: Math.round(br.x / scale), y: Math.round(br.y / scale) },
+        { x: Math.round(bl.x / scale), y: Math.round(bl.y / scale) }
+      ]);
+    }
+
+    function warpPerspectiveFromCorners(srcCanvas, corners, outW, outH) {
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+
+      const [tl, tr, br, bl] = corners;
+      const H = computeHomography(
+        [{ x: 0, y: 0 }, { x: outW, y: 0 }, { x: outW, y: outH }, { x: 0, y: outH }],
+        [tl, tr, br, bl]
+      );
+
+      const srcCtx = srcCanvas.getContext('2d');
+      const srcData = srcCtx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+      const dstCtx = outCanvas.getContext('2d');
+      const dstData = dstCtx.createImageData(outW, outH);
+      const s = srcData.data;
+      const d = dstData.data;
+      const sw = srcCanvas.width;
+      const sh = srcCanvas.height;
+
+      for (let y = 0; y < outH; y++) {
+        const hy1 = H[1] * y + H[2];
+        const hy4 = H[4] * y + H[5];
+        const hy7 = H[7] * y + 1;
+        const rowOffset = y * outW;
+
+        for (let x = 0; x < outW; x++) {
+          const denom = H[6] * x + hy7;
+          const sx = Math.round((H[0] * x + hy1) / denom);
+          const sy = Math.round((H[3] * x + hy4) / denom);
+          const di = (rowOffset + x) * 4;
+
+          if (sx >= 0 && sx < sw && sy >= 0 && sy < sh) {
+            const si = (sy * sw + sx) * 4;
+            d[di] = s[si];
+            d[di + 1] = s[si + 1];
+            d[di + 2] = s[si + 2];
+            d[di + 3] = 255;
+          } else {
+            d[di] = d[di + 1] = d[di + 2] = d[di + 3] = 255;
+          }
+        }
+      }
+
+      dstCtx.putImageData(dstData, 0, 0);
+      return outCanvas;
+    }
+
+    function computeHomography(srcPts, dstPts) {
+      const A = [], B = [];
+      for (let i = 0; i < 4; i++) {
+        const x = srcPts[i].x, y = srcPts[i].y;
+        const u = dstPts[i].x, v = dstPts[i].y;
+        A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u);
+        A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v);
+      }
+      const n = 8;
+      for (let i = 0; i < n; i++) {
+        let maxRow = i;
+        for (let k = i + 1; k < n; k++) {
+          if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+        }
+        [A[i], A[maxRow]] = [A[maxRow], A[i]];
+        [B[i], B[maxRow]] = [B[maxRow], B[i]];
+        for (let k = i + 1; k < n; k++) {
+          const c = -A[k][i] / A[i][i];
+          for (let j = i; j < n; j++) A[k][j] += c * A[i][j];
+          B[k] += c * B[i];
+        }
+      }
+      const h = new Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = B[i];
+        for (let j = i + 1; j < n; j++) sum -= A[i][j] * h[j];
+        h[i] = sum / A[i][i];
+      }
+      return h;
+    }
+
+    // --- HANDLER GALERI ---
+    document.getElementById('galleryInput').addEventListener('change', async function(e) {
+      const input = e.target;
+      const files = Array.from(input.files || []);
+      if (files.length === 0) return;
+
+      try {
+        rawPdfBytes = null;
+        finalPdfBase64 = null;
+        uploadedDocName = '';
+        pdfTotalPages = 0;
+        document.getElementById('imageOptionsBox').style.display = 'block';
+        currentSubmissionId = generateSubmissionId();
+
+        showStatus(`Memuat ${files.length} foto dari galeri...`, 'info');
+        const startIdx = photoItems.length;
+
+        for (const file of files) {
+          const canvas = await loadFileToBaseCanvas(file);
+          if (canvas) {
+            const corners = detectFourCorners(canvas);
+            photoItems.push({ rawCanvas: canvas, corners: corners });
+          }
+        }
+
+        if (photoItems.length === startIdx) {
+          showStatus('Gagal membaca gambar dari galeri. Pastikan format file berupa JPG/PNG.', 'err');
+          return;
+        }
+
+        rebuildAllPages();
+        updatePageHint();
+        clearStatus();
+      } catch (err) {
+        showStatus('Terjadi kesalahan saat memuat gambar: ' + (err.message || err), 'err');
+      } finally {
+        input.value = '';
+      }
+    });
+
+    function loadFileToBaseCanvas(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          const img = new Image();
+          img.onload = function() {
+            const maxDim = 1200;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c);
+          };
+          img.onerror = () => resolve(null);
+          img.src = event.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- EDITOR POTONG 4 SUDUT INLINE ---
+    function openCropEditor(index) {
+      editingIndex = index;
+      const item = photoItems[index];
+
+      tempEditCanvas = document.createElement('canvas');
+      tempEditCanvas.width = item.rawCanvas.width;
+      tempEditCanvas.height = item.rawCanvas.height;
+      tempEditCanvas.getContext('2d').drawImage(item.rawCanvas, 0, 0);
+
+      tempCorners = item.corners.map(c => ({ x: c.x, y: c.y }));
+      draggingCornerIdx = -1;
+
+      document.getElementById('stepForm').style.display = 'none';
+      document.getElementById('stepPreview').style.display = 'none';
+      document.getElementById('stepCrop').style.display = 'block';
+      window.scrollTo(0, 0);
+
+      drawCropOverlay();
+    }
+
+    function closeCropEditor() {
+      document.getElementById('stepCrop').style.display = 'none';
+      document.getElementById('stepForm').style.display = 'block';
+      editingIndex = -1;
+    }
+
+    function rotateActiveImage() {
+      if (!tempEditCanvas) return;
+      const oldW = tempEditCanvas.width;
+      const oldH = tempEditCanvas.height;
+
+      const rotCanvas = document.createElement('canvas');
+      rotCanvas.width = oldH;
+      rotCanvas.height = oldW;
+      const ctx = rotCanvas.getContext('2d');
+      ctx.translate(oldH, 0);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(tempEditCanvas, 0, 0);
+
+      const rotatedPts = tempCorners.map(p => ({
+        x: oldH - p.y,
+        y: p.x
+      }));
+
+      tempEditCanvas = rotCanvas;
+      tempCorners = orderCorners(rotatedPts);
+      drawCropOverlay();
+    }
+
+    function redetectCorners() {
+      if (!tempEditCanvas) return;
+      tempCorners = detectFourCorners(tempEditCanvas);
+      drawCropOverlay();
+    }
+
+    function applyCropEdit() {
+      try {
+        if (editingIndex >= 0 && tempEditCanvas) {
+          photoItems[editingIndex].rawCanvas = tempEditCanvas;
+          photoItems[editingIndex].corners = tempCorners.map(c => ({ x: c.x, y: c.y }));
+          rebuildAllPages();
+        }
+      } catch (err) {
+        showStatus('Gagal memotong gambar: ' + (err.message || err), 'err');
+      }
+      closeCropEditor();
+    }
+
+    function drawCropOverlay() {
+      const canvas = document.getElementById('cropCanvas');
+      canvas.width = tempEditCanvas.width;
+      canvas.height = tempEditCanvas.height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.drawImage(tempEditCanvas, 0, 0);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.rect(0, 0, canvas.width, canvas.height);
+      ctx.moveTo(tempCorners[0].x, tempCorners[0].y);
+      ctx.lineTo(tempCorners[3].x, tempCorners[3].y);
+      ctx.lineTo(tempCorners[2].x, tempCorners[2].y);
+      ctx.lineTo(tempCorners[1].x, tempCorners[1].y);
+      ctx.closePath();
+      ctx.fill('evenodd');
+      ctx.restore();
+
+      const lineScale = Math.max(3, Math.round(canvas.width / 180));
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = lineScale;
+      ctx.beginPath();
+      ctx.moveTo(tempCorners[0].x, tempCorners[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(tempCorners[i].x, tempCorners[i].y);
+      ctx.closePath();
+      ctx.stroke();
+
+      const handleRadius = Math.max(20, Math.round(canvas.width / 24));
+      tempCorners.forEach((pt, idx) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, handleRadius * 1.45, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.35)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, handleRadius, 0, Math.PI * 2);
+        ctx.fillStyle = draggingCornerIdx === idx ? '#f59e0b' : '#2563eb';
+        ctx.fill();
+        ctx.lineWidth = Math.max(3, lineScale * 0.8);
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      });
+    }
+
+    const cropCanvasEl = document.getElementById('cropCanvas');
+
+    function getClientCoords(evt) {
+      if (evt.touches && evt.touches.length > 0) {
+        return { clientX: evt.touches[0].clientX, clientY: evt.touches[0].clientY };
+      }
+      return { clientX: evt.clientX, clientY: evt.clientY };
+    }
+
+    function getCanvasPointerPos(evt) {
+      const rect = cropCanvasEl.getBoundingClientRect();
+      const { clientX, clientY } = getClientCoords(evt);
+      const scaleX = cropCanvasEl.width / Math.max(1, rect.width);
+      const scaleY = cropCanvasEl.height / Math.max(1, rect.height);
+      return {
+        x: Math.max(0, Math.min(cropCanvasEl.width, (clientX - rect.left) * scaleX)),
+        y: Math.max(0, Math.min(cropCanvasEl.height, (clientY - rect.top) * scaleY))
+      };
+    }
+
+    function handleCropStart(e) {
+      if (!tempCorners.length) return;
+      const pos = getCanvasPointerPos(e);
+      const hitRadius = Math.max(50, cropCanvasEl.width / 9);
+
+      let nearestIdx = -1;
+      let nearestDist = Infinity;
+      tempCorners.forEach((pt, idx) => {
+        const dist = Math.hypot(pt.x - pos.x, pt.y - pos.y);
+        if (dist < hitRadius && dist < nearestDist) {
+          nearestDist = dist;
+          nearestIdx = idx;
+        }
+      });
+
+      if (nearestIdx !== -1) {
+        if (e.cancelable) e.preventDefault();
+        draggingCornerIdx = nearestIdx;
+        drawCropOverlay();
+      }
+    }
+
+    function handleCropMove(e) {
+      if (draggingCornerIdx === -1) return;
+      if (e.cancelable) e.preventDefault();
+      const pos = getCanvasPointerPos(e);
+      tempCorners[draggingCornerIdx] = { x: Math.round(pos.x), y: Math.round(pos.y) };
+      drawCropOverlay();
+    }
+
+    function handleCropEnd() {
+      if (draggingCornerIdx !== -1) {
+        draggingCornerIdx = -1;
+        tempCorners = orderCorners(tempCorners);
+        drawCropOverlay();
+      }
+    }
+
+    cropCanvasEl.addEventListener('mousedown', handleCropStart);
+    window.addEventListener('mousemove', handleCropMove);
+    window.addEventListener('mouseup', handleCropEnd);
+
+    cropCanvasEl.addEventListener('touchstart', handleCropStart, { passive: false });
+    cropCanvasEl.addEventListener('touchmove', handleCropMove, { passive: false });
+    cropCanvasEl.addEventListener('touchend', handleCropEnd);
+    cropCanvasEl.addEventListener('touchcancel', handleCropEnd);
+
+    // --- HANDLER DOKUMEN (PDF, WORD, EXCEL) ---
+    document.getElementById('docInput').addEventListener('change', function(e) {
+      const input = e.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      if (file.size > 15 * 1024 * 1024) {
+        showStatus('Ukuran file maksimal 15 MB.', 'err');
+        input.value = '';
+        return;
+      }
+
+      const lowerName = file.name.toLowerCase();
+      const isPdf = lowerName.endsWith('.pdf') || file.type === 'application/pdf';
+      const isOffice = lowerName.endsWith('.doc') || lowerName.endsWith('.docx') ||
+                       lowerName.endsWith('.xls') || lowerName.endsWith('.xlsx');
+
+      if (!isPdf && !isOffice) {
+        showStatus('Format tidak didukung. Pilih file PDF, Word (.doc/.docx), atau Excel (.xls/.xlsx).', 'err');
+        input.value = '';
+        return;
+      }
+
+      photoItems = [];
+      processedPages = [];
+      packedSheetsData = [];
+      document.getElementById('previewGrid').innerHTML = '';
+      document.getElementById('imageOptionsBox').style.display = 'none';
+      document.getElementById('gridHint').style.display = 'none';
+      document.getElementById('copiesLabel').textContent = 'Jumlah Rangkap / Copy';
+      document.getElementById('previewBtn').disabled = true;
+      currentSubmissionId = generateSubmissionId();
+
+      const reader = new FileReader();
+      reader.onload = async function(event) {
+        try {
+          const base64Raw = event.target.result.split(',')[1];
+
+          if (isPdf) {
+            rawPdfBytes = base64ToUint8(base64Raw);
+            uploadedDocName = file.name;
+            await finalizePdfLoaded();
+          } else {
+            showStatus(`Mengonversi dokumen ${file.name} ke PDF...`, 'info');
+            try {
+              const res = await callAppsScript('convertOfficeToPdf', {
+                base64Data: base64Raw,
+                fileName: file.name,
+                mimeType: file.type
+              });
+              if (res && res.success && res.pdfBase64) {
+                rawPdfBytes = base64ToUint8(res.pdfBase64);
+                uploadedDocName = file.name;
+                await finalizePdfLoaded();
+              } else {
+                showStatus((res && res.message) || 'Gagal mengonversi dokumen Word/Excel.', 'err');
+              }
+            } catch (err) {
+              showStatus('Gagal menghubungi server konversi: ' + err.message, 'err');
+            }
+          }
+        } catch (err) {
+          showStatus('Gagal membaca file dokumen: ' + (err.message || err), 'err');
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.onerror = function() {
+        showStatus('Gagal mengakses file dari penyimpanan perangkat.', 'err');
+        input.value = '';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function finalizePdfLoaded() {
+      pdfTotalPages = 0;
+      try {
+        if (window.PDFLib) {
+          const doc = await window.PDFLib.PDFDocument.load(rawPdfBytes, { ignoreEncryption: true });
+          pdfTotalPages = doc.getPageCount();
+        }
+      } catch (err) {}
+
+      const pageInfoText = pdfTotalPages > 0 ? ` (${pdfTotalPages} Halaman)` : '';
+      document.getElementById('fileInfo').textContent = `📄 Dokumen siap: ${uploadedDocName}${pageInfoText}`;
+      document.getElementById('previewBtn').disabled = false;
+      updatePageHint();
+      clearStatus();
+    }
+
+    function base64ToUint8(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function uint8ToBase64(uint8Arr) {
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < uint8Arr.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, uint8Arr.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    // --- PROSES WARP & FILTER FOTO ---
+    function rebuildAllPages() {
+      if (photoItems.length === 0) {
+        processedPages = [];
+        renderThumbnails();
+        return;
+      }
+
+      const docType = document.getElementById('docType').value || 'document';
+      const filterMode = document.getElementById('filterMode').value || 'original';
+      const paperSize = document.getElementById('paperSize').value || 'A4';
+
+      let targetW, targetH;
+      if (docType === 'card') {
+        targetW = 856;
+        targetH = 540;
+      } else if (docType === 'photo2x3') {
+        targetW = 400;
+        targetH = 600;
+      } else if (docType === 'photo3x4') {
+        targetW = 450;
+        targetH = 600;
+      } else {
+        targetW = paperSize === 'F4' ? 1020 : 1000;
+        targetH = paperSize === 'F4' ? 1565 : 1414;
+      }
+
+      processedPages = photoItems.map((item) => {
+        const warped = warpPerspectiveFromCorners(item.rawCanvas, item.corners, targetW, targetH);
+        applyDocumentFilter(warped, filterMode);
+        return warped.toDataURL('image/jpeg', 0.88);
+      });
+
+      renderThumbnails();
+      updatePageHint();
+    }
+
+    function applyDocumentFilter(canvas, mode) {
+      if (!mode || mode === 'original') return;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+
+      if (mode === 'bw') {
+        let brightSum = 0, brightCount = 0;
+        for (let i = 0; i < d.length; i += 64) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (lum > 110) { brightSum += lum; brightCount++; }
+        }
+        const avgPaper = brightCount > 0 ? (brightSum / brightCount) : 180;
+        const whiteCut = Math.min(230, Math.max(125, avgPaper * 0.86));
+        const blackCut = whiteCut * 0.58;
+        const range = Math.max(1, whiteCut - blackCut);
+
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          let out = gray >= whiteCut ? 255 : (gray <= blackCut ? 0 : Math.round(((gray - blackCut) / range) * 255));
+          d[i] = d[i + 1] = d[i + 2] = out;
+        }
+      } else if (mode === 'copy') {
+        const factor = 1.45;
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const out = Math.min(255, Math.max(0, Math.round(factor * (gray - 125) + 145)));
+          d[i] = d[i + 1] = d[i + 2] = out;
+        }
+      } else if (mode === 'enhance') {
+        const factor = 1.32;
+        for (let i = 0; i < d.length; i += 4) {
+          d[i]     = Math.min(255, Math.max(0, factor * (d[i] - 120) + 142));
+          d[i + 1] = Math.min(255, Math.max(0, factor * (d[i + 1] - 120) + 142));
+          d[i + 2] = Math.min(255, Math.max(0, factor * (d[i + 2] - 120) + 142));
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function renderThumbnails() {
+      const grid = document.getElementById('previewGrid');
+      const info = document.getElementById('fileInfo');
+      const btn = document.getElementById('previewBtn');
+      grid.innerHTML = '';
+
+      processedPages.forEach((dataUrl, idx) => {
+        const card = document.createElement('div');
+        card.className = 'preview-card';
+        card.innerHTML = `
+          <img src="${dataUrl}" alt="Item ${idx + 1}">
+          <span>#${idx + 1}</span>
+          <button type="button" class="del-btn" onclick="removePage(${idx})">Hapus</button>
+          <button type="button" class="crop-btn" onclick="openCropEditor(${idx})">✂️ Atur 4 Sudut</button>
+        `;
+        grid.appendChild(card);
+      });
+
+      if (processedPages.length > 0) {
+        info.textContent = `Total ${processedPages.length} gambar siap diperiksa`;
+        btn.disabled = false;
+      } else if (!rawPdfBytes) {
+        info.textContent = '';
+        btn.disabled = true;
+      }
+    }
+
+    function removePage(index) {
+      photoItems.splice(index, 1);
+      rebuildAllPages();
+    }
+
+    // --- PENYUSUNAN TATA LETAK GRID (KARTU / PAS FOTO 2x3 & 3x4) ---
+    function buildPackedSheetLayout(paperSize, docType, selectedPageNums, copies) {
+      const pageW = paperSize === 'F4' ? 215 : 210;
+      const pageH = paperSize === 'F4' ? 330 : 297;
+
+      let itemW = 85.6, itemH = 54.0;
+      if (docType === 'photo2x3') {
+        itemW = 20.0; itemH = 30.0;
+      } else if (docType === 'photo3x4') {
+        itemW = 30.0; itemH = 40.0;
+      }
+
+      const marginX = 12;
+      const marginY = 12;
+      const gapX = 6;
+      const gapY = 6;
+
+      const cols = Math.max(1, Math.floor((pageW - 2 * marginX + gapX) / (itemW + gapX)));
+      const rows = Math.max(1, Math.floor((pageH - 2 * marginY + gapY) / (itemH + gapY)));
+      const perSheet = cols * rows;
+
+      const expandedItems = [];
+      selectedPageNums.forEach((origPageNum) => {
+        const imgData = processedPages[origPageNum - 1];
+        for (let c = 0; c < copies; c++) {
+          expandedItems.push({ imgData: imgData, origPageNum: origPageNum });
+        }
+      });
+
+      const sheets = [];
+      for (let i = 0; i < expandedItems.length; i += perSheet) {
+        const slice = expandedItems.slice(i, i + perSheet);
+        const slots = slice.map((entry, slotIdx) => {
+          const col = slotIdx % cols;
+          const row = Math.floor(slotIdx / cols);
+          return {
+            imgData: entry.imgData,
+            x: marginX + col * (itemW + gapX),
+            y: marginY + row * (itemH + gapY),
+            w: itemW,
+            h: itemH
+          };
+        });
+        sheets.push({ pageW: pageW, pageH: pageH, slots: slots });
+      }
+
+      return sheets;
+    }
+
+    // --- TAHAP 2: PRATINJAU AKHIR ---
+    async function goToFinalPreview() {
+      clearStatus();
+      const isPhotoMode = !rawPdfBytes;
+      const docType = document.getElementById('docType').value;
+      const filterMode = document.getElementById('filterMode').value;
+      const paperSize = document.getElementById('paperSize').value;
+      const copiesVal = parseInt(document.getElementById('copies').value, 10);
+      const pageOption = document.getElementById('pageOption').value;
+      const customStr = document.getElementById('customPages').value;
+      const printerChoice = document.getElementById('printerChoice').value;
+      const name = document.getElementById('customerName').value.trim() || 'Pelanggan';
+
+      if (isPhotoMode && !docType) {
+        showStatus('Silakan pilih Jenis & Proporsi Hasil Scan terlebih dahulu.', 'err');
+        return;
+      }
+      if (isPhotoMode && !filterMode) {
+        showStatus('Silakan pilih Efek Scan Dokumen terlebih dahulu.', 'err');
+        return;
+      }
+      if (!paperSize) {
+        showStatus('Silakan pilih Ukuran Kertas terlebih dahulu.', 'err');
+        return;
+      }
+      if (!copiesVal || copiesVal < 1) {
+        showStatus('Silakan isi Jumlah Rangkap / Copy minimal 1.', 'err');
+        return;
+      }
+      if (!pageOption) {
+        showStatus('Silakan pilih Halaman yang Dicetak terlebih dahulu.', 'err');
+        return;
+      }
+      if (!printerChoice) {
+        showStatus('Silakan pilih Printer terlebih dahulu.', 'err');
+        return;
+      }
+
+      const copies = Math.max(1, Math.min(50, copiesVal));
+      const filterSelect = document.getElementById('filterMode');
+      const filterText = rawPdfBytes ? 'Dokumen Asli' : filterSelect.options[filterSelect.selectedIndex].text;
+      const printerText = printerChoice === 'P2' ? 'Printer 2' : 'Printer 1';
+
+      let pageSummaryText = '';
+      let copiesSummaryText = `${copies}x Copy`;
+      const list = document.getElementById('finalPreviewList');
+      list.innerHTML = '';
+      packedSheetsData = [];
+
+      if (rawPdfBytes) {
+        let outputBytes = rawPdfBytes;
+        if (pageOption === 'custom') {
+          const parsed = parsePageRange(customStr, pdfTotalPages);
+          if (parsed.error) { showStatus(parsed.error, 'err'); return; }
+          if (pdfTotalPages === 0 || !window.PDFLib) {
+            showStatus('Dokumen ini tidak dapat dipotong per halaman. Pilih "Semua Halaman".', 'err');
+            return;
+          }
+
+          showStatus('Memisahkan halaman dokumen yang dipilih...', 'info');
+          try {
+            const srcDoc = await window.PDFLib.PDFDocument.load(rawPdfBytes, { ignoreEncryption: true });
+            const newDoc = await window.PDFLib.PDFDocument.create();
+            const copied = await newDoc.copyPages(srcDoc, parsed.pages.map(p => p - 1));
+            copied.forEach(page => newDoc.addPage(page));
+            outputBytes = await newDoc.save();
+          } catch (err) {
+            showStatus('Gagal memproses halaman dokumen: ' + err.message, 'err');
+            return;
+          }
+          activePageLabel = 'Hal ' + customStr.replace(/\s+/g, '');
+          pageSummaryText = `Hal ${parsed.pages.join(', ')} (${parsed.pages.length} dari ${pdfTotalPages} Hal)`;
+        } else {
+          activePageLabel = 'Semua';
+          pageSummaryText = pdfTotalPages > 0 ? `Semua (${pdfTotalPages} Halaman)` : 'Semua Halaman';
+        }
+
+        finalPdfBase64 = uint8ToBase64(outputBytes);
+        const blobUrl = URL.createObjectURL(new Blob([outputBytes], { type: 'application/pdf' }));
+        list.innerHTML = `
+          <div class="final-page-item">
+            <iframe src="${blobUrl}" style="width:100%; height:310px; border:none;"></iframe>
+            <div class="final-page-label">Pratinjau: ${escapeHtml(uploadedDocName)} — ${escapeHtml(pageSummaryText)}</div>
+          </div>
+        `;
+      } else {
+        const totalPhotos = processedPages.length;
+        if (pageOption === 'custom') {
+          const parsed = parsePageRange(customStr, totalPhotos);
+          if (parsed.error) { showStatus(parsed.error, 'err'); return; }
+          selectedPhotoPages = parsed.pages;
+          activePageLabel = 'Hal ' + customStr.replace(/\s+/g, '');
+          pageSummaryText = `Item #${selectedPhotoPages.join(', #')}`;
+        } else {
+          selectedPhotoPages = processedPages.map((_, idx) => idx + 1);
+          activePageLabel = 'Semua';
+          pageSummaryText = `Semua (${totalPhotos} Gambar)`;
+        }
+
+        if (isGridItemMode(docType)) {
+          packedSheetsData = buildPackedSheetLayout(paperSize, docType, selectedPhotoPages, copies);
+          const totalItems = selectedPhotoPages.length * copies;
+          copiesSummaryText = `${copies}x Copy (${totalItems} pcs dalam ${packedSheetsData.length} lembar ${paperSize})`;
+
+          const sizeDesc = docType === 'card'
+            ? 'Kartu 8,6 x 5,4 cm'
+            : (docType === 'photo2x3' ? 'Pas Foto 2 x 3 cm' : 'Pas Foto 3 x 4 cm');
+
+          packedSheetsData.forEach((sheet, sheetIdx) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'final-page-item';
+
+            const slotsHtml = sheet.slots.map(slot => {
+              const leftPct = (slot.x / sheet.pageW) * 100;
+              const topPct = (slot.y / sheet.pageH) * 100;
+              const widthPct = (slot.w / sheet.pageW) * 100;
+              const heightPct = (slot.h / sheet.pageH) * 100;
+              return `<img class="grid-slot-img" src="${slot.imgData}" style="left:${leftPct}%; top:${topPct}%; width:${widthPct}%; height:${heightPct}%;">`;
+            }).join('');
+
+            itemDiv.innerHTML = `
+              <div class="sheet-mockup" style="aspect-ratio:${sheet.pageW} / ${sheet.pageH};">
+                ${slotsHtml}
+              </div>
+              <div class="final-page-label">Lembar ${sheetIdx + 1} dari ${packedSheetsData.length}: ${sheet.slots.length} pcs (${sizeDesc}) pada ${paperSize}</div>
+            `;
+            list.appendChild(itemDiv);
+          });
+        } else {
+          selectedPhotoPages.forEach((origPageNum, idx) => {
+            const dataUrl = processedPages[origPageNum - 1];
+            const item = document.createElement('div');
+            item.className = 'final-page-item';
+            item.innerHTML = `
+              <img class="full-doc-img" src="${dataUrl}" alt="Halaman ${origPageNum}">
+              <div class="final-page-label">Lembar Cetak ${idx + 1} dari ${selectedPhotoPages.length} (Gambar #${origPageNum} • ${paperSize})</div>
+            `;
+            list.appendChild(item);
+          });
+        }
+      }
+
+      const typeLabelMap = {
+        document: `Dokumen Penuh (${processedPages.length} hal)`,
+        card: `Kartu / KTP (8,6 x 5,4 cm)`,
+        photo2x3: `Pas Foto 2x3 (2 x 3 cm)`,
+        photo3x4: `Pas Foto 3x4 (3 x 4 cm)`
+      };
+      const docTitle = rawPdfBytes ? uploadedDocName : typeLabelMap[docType];
+
+      document.getElementById('summaryCard').innerHTML = `
+        <div class="summary-row"><span>Nama</span><strong>${escapeHtml(name)}</strong></div>
+        <div class="summary-row"><span>Printer</span><strong>${escapeHtml(printerText)}</strong></div>
+        <div class="summary-row"><span>Jenis &amp; Ukuran</span><strong>${escapeHtml(docTitle)}</strong></div>
+        <div class="summary-row"><span>Pilihan Halaman</span><strong>${escapeHtml(pageSummaryText)}</strong></div>
+        <div class="summary-row"><span>Ukuran Kertas</span><strong>${paperSize}</strong></div>
+        <div class="summary-row"><span>Mode Warna</span><strong>${escapeHtml(filterText)}</strong></div>
+        <div class="summary-row"><span>Jumlah Cetak</span><strong>${escapeHtml(copiesSummaryText)}</strong></div>
+      `;
+
+      clearStatus();
+      document.getElementById('stepForm').style.display = 'none';
+      document.getElementById('stepPreview').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    function backToEdit() {
+      document.getElementById('stepPreview').style.display = 'none';
+      document.getElementById('stepForm').style.display = 'block';
+      clearStatus();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // --- KIRIM & CETAK ---
+    async function processAndUpload() {
+      if (isSubmitting) return;
+      isSubmitting = true;
+
+      const submitBtn = document.getElementById('submitBtn');
+      const backBtn = document.getElementById('backBtn');
+      submitBtn.disabled = true;
+      backBtn.disabled = true;
+      showStatus('Mengirim dokumen ke antrean printer...', 'info');
+
+      const paperSize = document.getElementById('paperSize').value || 'A4';
+      const docType = document.getElementById('docType').value || 'document';
+      const printerChoice = document.getElementById('printerChoice').value || 'P1';
+      const rawCopies = Math.max(1, Math.min(50, parseInt(document.getElementById('copies').value, 10) || 1));
+      let payloadBase64 = finalPdfBase64;
+      let printCopiesForPrinter = rawCopies;
+
+      if (!payloadBase64) {
+        if (!window.jspdf) {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          backBtn.disabled = false;
+          showStatus('Pustaka PDF belum siap. Periksa koneksi internet lalu coba lagi.', 'err');
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const pdfFormat = paperSize === 'F4' ? [215, 330] : 'a4';
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: pdfFormat });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+
+        if (isGridItemMode(docType) && packedSheetsData.length > 0) {
+          packedSheetsData.forEach((sheet, sheetIdx) => {
+            if (sheetIdx > 0) pdf.addPage();
+            sheet.slots.forEach((slot) => {
+              pdf.addImage(slot.imgData, 'JPEG', slot.x, slot.y, slot.w, slot.h);
+            });
+          });
+          printCopiesForPrinter = 1;
+        } else if (selectedPhotoPages.length > 0) {
+          selectedPhotoPages.forEach((origPageNum, idx) => {
+            if (idx > 0) pdf.addPage();
+            pdf.addImage(processedPages[origPageNum - 1], 'JPEG', 0, 0, pageW, pageH);
+          });
+        }
+
+        payloadBase64 = pdf.output('datauristring').split(',')[1];
+      }
+
+      if (!currentSubmissionId) currentSubmissionId = generateSubmissionId();
+
+      const payload = {
+        submissionId: currentSubmissionId,
+        base64Data: payloadBase64,
+        customerName: document.getElementById('customerName').value.trim(),
+        printerChoice: printerChoice,
+        copies: printCopiesForPrinter,
+        paperSize: paperSize,
+        pageInfo: activePageLabel
+      };
+
+      try {
+        const res = await callAppsScript('uploadDocument', payload);
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        backBtn.disabled = false;
+
+        if (res.success) {
+          const printerLabel = printerChoice === 'P2' ? 'Printer 2' : 'Printer 1';
+          showStatus(`Berhasil! Dokumen (${res.fileName}) sedang dicetak otomatis ke ${printerLabel}.`, 'ok');
+          photoItems = [];
+          processedPages = [];
+          selectedPhotoPages = [];
+          packedSheetsData = [];
+          rawPdfBytes = null;
+          finalPdfBase64 = null;
+          uploadedDocName = '';
+          pdfTotalPages = 0;
+          currentSubmissionId = '';
+
+          document.getElementById('docType').value = '';
+          document.getElementById('filterMode').value = '';
+          document.getElementById('paperSize').value = '';
+          document.getElementById('copies').value = '';
+          document.getElementById('pageOption').value = '';
+          document.getElementById('customPages').value = '';
+          document.getElementById('printerChoice').value = '';
+          document.getElementById('customPagesBox').style.display = 'none';
+          document.getElementById('gridHint').style.display = 'none';
+          document.getElementById('copiesLabel').textContent = 'Jumlah Rangkap / Copy';
+          document.getElementById('stepPreview').style.display = 'none';
+          document.getElementById('stepForm').style.display = 'block';
+          document.getElementById('imageOptionsBox').style.display = 'block';
+          updatePageHint();
+          renderThumbnails();
+        } else {
+          showStatus('Gagal mengirim: ' + res.message, 'err');
+        }
+      } catch (err) {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        backBtn.disabled = false;
+        showStatus('Kesalahan koneksi: ' + err.message, 'err');
+      }
+    }
+
+    function showStatus(msg, type) {
+      const box = document.getElementById('statusBox');
+      box.textContent = msg;
+      box.className = 'status-box status-' + type;
+    }
+
+    function clearStatus() {
+      const box = document.getElementById('statusBox');
+      box.className = 'status-box';
+      box.textContent = '';
+    }
+  </script>
+</body>
+</html>
