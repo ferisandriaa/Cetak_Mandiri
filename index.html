@@ -6,6 +6,7 @@
   <title>Sistem Informasi - Cetak Dokumen Mandiri</title>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -619,6 +620,17 @@
         </div>
       </div>
 
+      <div id="docColorBox" style="display:none;">
+        <div class="field">
+          <label class="field-label" for="docColorMode">Mode Warna Dokumen</label>
+          <select id="docColorMode">
+            <option value="" selected disabled></option>
+            <option value="color">Berwarna (Sesuai Warna Asli Dokumen)</option>
+            <option value="bw">Hitam-Putih (Grayscale / Hemat Tinta)</option>
+          </select>
+        </div>
+      </div>
+
       <div class="row-2">
         <div class="field">
           <label class="field-label" for="paperSize">Ukuran Kertas</label>
@@ -1092,6 +1104,7 @@
         uploadedDocName = '';
         pdfTotalPages = 0;
         document.getElementById('imageOptionsBox').style.display = 'block';
+        document.getElementById('docColorBox').style.display = 'none';
         currentSubmissionId = generateSubmissionId();
 
         showStatus(`Memuat ${files.length} foto dari galeri...`, 'info');
@@ -1357,6 +1370,7 @@
       packedSheetsData = [];
       document.getElementById('previewGrid').innerHTML = '';
       document.getElementById('imageOptionsBox').style.display = 'none';
+      document.getElementById('docColorBox').style.display = 'block';
       document.getElementById('gridHint').style.display = 'none';
       document.getElementById('copiesLabel').textContent = 'Jumlah Rangkap / Copy';
       document.getElementById('previewBtn').disabled = true;
@@ -1436,6 +1450,51 @@
         binary += String.fromCharCode.apply(null, uint8Arr.subarray(i, i + chunkSize));
       }
       return btoa(binary);
+    }
+
+    async function convertPdfBytesToGrayscale(pdfBytes) {
+      if (!window.pdfjsLib || !window.jspdf) return pdfBytes;
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      const loadingTask = window.pdfjsLib.getDocument({ data: new Uint8Array(pdfBytes) });
+      const pdfDoc = await loadingTask.promise;
+      const { jsPDF } = window.jspdf;
+      let outPdf = null;
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const vp1 = page.getViewport({ scale: 1.0 });
+        const wMm = (vp1.width * 25.4) / 72;
+        const hMm = (vp1.height * 25.4) / 72;
+        const orientation = wMm > hMm ? 'l' : 'p';
+
+        const vpRender = page.getViewport({ scale: 2.0 });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(vpRender.width);
+        canvas.height = Math.round(vpRender.height);
+        const ctx = canvas.getContext('2d');
+
+        await page.render({ canvasContext: ctx, viewport: vpRender }).promise;
+
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+          d[i] = d[i + 1] = d[i + 2] = gray;
+        }
+        ctx.putImageData(imgData, 0, 0);
+
+        if (!outPdf) {
+          outPdf = new jsPDF({ orientation: orientation, unit: 'mm', format: [wMm, hMm] });
+        } else {
+          outPdf.addPage([wMm, hMm], orientation);
+        }
+        const imgUrl = canvas.toDataURL('image/jpeg', 0.92);
+        outPdf.addImage(imgUrl, 'JPEG', 0, 0, wMm, hMm);
+      }
+
+      return outPdf ? new Uint8Array(outPdf.output('arraybuffer')) : pdfBytes;
     }
 
     // --- PROSES WARP & FILTER FOTO ---
@@ -1603,6 +1662,7 @@
       const isPhotoMode = !rawPdfBytes;
       const docType = document.getElementById('docType').value;
       const filterMode = document.getElementById('filterMode').value;
+      const docColorMode = document.getElementById('docColorMode').value;
       const paperSize = document.getElementById('paperSize').value;
       const copiesVal = parseInt(document.getElementById('copies').value, 10);
       const pageOption = document.getElementById('pageOption').value;
@@ -1616,6 +1676,10 @@
       }
       if (isPhotoMode && !filterMode) {
         showStatus('Silakan pilih Efek Scan Dokumen terlebih dahulu.', 'err');
+        return;
+      }
+      if (!isPhotoMode && !docColorMode) {
+        showStatus('Silakan pilih Mode Warna Dokumen terlebih dahulu.', 'err');
         return;
       }
       if (!paperSize) {
@@ -1637,7 +1701,10 @@
 
       const copies = Math.max(1, Math.min(50, copiesVal));
       const filterSelect = document.getElementById('filterMode');
-      const filterText = rawPdfBytes ? 'Dokumen Asli' : filterSelect.options[filterSelect.selectedIndex].text;
+      const docColorSelect = document.getElementById('docColorMode');
+      const filterText = rawPdfBytes
+        ? docColorSelect.options[docColorSelect.selectedIndex].text
+        : filterSelect.options[filterSelect.selectedIndex].text;
       const printerText = printerChoice === 'P2' ? 'Printer 2' : 'Printer 1';
 
       let pageSummaryText = '';
@@ -1672,6 +1739,16 @@
         } else {
           activePageLabel = 'Semua';
           pageSummaryText = pdfTotalPages > 0 ? `Semua (${pdfTotalPages} Halaman)` : 'Semua Halaman';
+        }
+
+        if (docColorMode === 'bw') {
+          showStatus('Mengonversi dokumen ke mode Hitam-Putih...', 'info');
+          try {
+            outputBytes = await convertPdfBytesToGrayscale(outputBytes);
+          } catch (err) {
+            showStatus('Gagal mengonversi ke Hitam-Putih: ' + err.message, 'err');
+            return;
+          }
         }
 
         finalPdfBase64 = uint8ToBase64(outputBytes);
@@ -1848,8 +1925,9 @@
         if (res.success) {
           const printerLabel = printerChoice === 'P2' ? 'Printer 2' : 'Printer 1';
           const filterSelect = document.getElementById('filterMode');
+          const docColorSelect = document.getElementById('docColorMode');
           const filterText = rawPdfBytes
-            ? 'Dokumen Asli'
+            ? (docColorSelect.selectedIndex > 0 ? docColorSelect.options[docColorSelect.selectedIndex].text : 'Berwarna (Sesuai Warna Asli Dokumen)')
             : (filterSelect.selectedIndex > 0 ? filterSelect.options[filterSelect.selectedIndex].text : 'Asli Tanpa Filter');
 
           showStatus(`Berhasil! Dokumen (${res.fileName}) sedang dicetak otomatis ke ${printerLabel}.`, 'ok');
@@ -1873,12 +1951,14 @@
 
           document.getElementById('docType').value = '';
           document.getElementById('filterMode').value = '';
+          document.getElementById('docColorMode').value = '';
           document.getElementById('paperSize').value = '';
           document.getElementById('copies').value = '';
           document.getElementById('pageOption').value = '';
           document.getElementById('customPages').value = '';
           document.getElementById('printerChoice').value = '';
           document.getElementById('customPagesBox').style.display = 'none';
+          document.getElementById('docColorBox').style.display = 'none';
           document.getElementById('gridHint').style.display = 'none';
           document.getElementById('copiesLabel').textContent = 'Jumlah Rangkap / Copy';
           document.getElementById('stepPreview').style.display = 'none';
